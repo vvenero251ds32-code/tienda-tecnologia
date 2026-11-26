@@ -44,15 +44,26 @@ class ProductoController extends Controller
      */
     public function create()
     {
-        //
+        $categorias = Categoria::where('activo', true)->orderBy('nombre')->get();
+        $marcas = Marca::where('activo', true)->orderBy('nombre')->get();
+
+        return view('productos.create', [
+            'producto'   => new Producto(['meses_garantia' => 12, 'stock' => 0, 'activo' => true]),
+            'categorias' => $categorias,
+            'marcas'     => $marcas,
+        ]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(StoreProductoRequest $request)
     {
-        //
+        $datos = $request->validated();
+        $datos['sku'] = strtoupper(trim($datos['sku']));
+        $datos['activo'] = $request->boolean('activo');
+
+        Producto::create($datos);
+
+        return redirect()->route('productos.index')
+            ->with('ok', 'Producto registrado correctamente.');
     }
 
     /**
