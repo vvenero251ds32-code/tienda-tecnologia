@@ -60,9 +60,9 @@ class ProductoController extends Controller
         $datos['sku'] = strtoupper(trim($datos['sku']));
         $datos['activo'] = $request->boolean('activo');
 
-        Producto::create($datos);
+        $producto = Producto::create($datos);
 
-        return redirect()->route('productos.index')
+        return redirect()->route('productos.show', $producto)
             ->with('ok', 'Producto registrado correctamente.');
     }
 
@@ -71,23 +71,35 @@ class ProductoController extends Controller
      */
     public function show(Producto $producto)
     {
-        //
+        $producto->load(['categoria', 'marca']);
+
+        $resenas = $producto->resenas()
+            ->with('user')
+            ->latest()
+            ->take(5)
+            ->get();
+
+        return view('productos.show', compact('producto', 'resenas'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Producto $producto)
     {
-        //
+        $categorias = Categoria::where('activo', true)->orderBy('nombre')->get();
+        $marcas = Marca::where('activo', true)->orderBy('nombre')->get();
+
+        return view('productos.edit', compact('producto', 'categorias', 'marcas'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(UpdateProductoRequest $request, Producto $producto)
     {
-        //
+        $datos = $request->validated();
+        $datos['sku'] = strtoupper(trim($datos['sku']));
+        $datos['activo'] = $request->boolean('activo');
+
+        $producto->update($datos);
+
+        return redirect()->route('productos.show', $producto)
+            ->with('ok', 'Datos del producto actualizados.');
     }
 
     /**
