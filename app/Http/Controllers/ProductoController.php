@@ -107,6 +107,16 @@ class ProductoController extends Controller
      */
     public function destroy(Producto $producto)
     {
-        //
+        if ($producto->pedidoDetalles()->exists() || $producto->carritoDetalles()->exists()) {
+            return back()->with(
+                'error',
+                'No se puede eliminar: el producto tiene pedidos o carritos asociados.'
+            );
+        }
+
+        $producto->delete();
+
+        return redirect()->route('productos.index')
+            ->with('ok', 'Producto eliminado del catálogo.');
     }
 }

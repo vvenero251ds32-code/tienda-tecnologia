@@ -41,6 +41,14 @@
 
     <div class="acciones">
         <a href="{{ route('productos.edit', $producto) }}" role="button">Editar</a>
+
+        <form method="POST" action="{{ route('productos.destroy', $producto) }}"
+              onsubmit="return confirm('¿Eliminar este producto del catálogo?')">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="secondary">Eliminar</button>
+        </form>
+
         <a href="{{ route('productos.index') }}">Volver al catálogo</a>
     </div>
 @endsection
