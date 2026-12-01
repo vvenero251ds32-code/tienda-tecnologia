@@ -21,11 +21,9 @@ class CategoriaController extends Controller
             ->when($estado === 'activas', fn ($q) => $q->activas())
             ->when($estado === 'inactivas', fn ($q) => $q->inactivas())
             ->when($buscar, function ($q, $buscar) {
-                $q->where(function ($q) use ($buscar) {
-                    $q->where('nombre', 'ilike', "%$buscar%")
-                      ->orWhere('descripcion', 'ilike', "%$buscar%");
-                });
+                $q->where('nombre', 'ilike', "%$buscar%");
             })
+
             ->withCount('productos')
             ->orderBy('nombre')
             ->simplePaginate(10)
@@ -39,15 +37,21 @@ class CategoriaController extends Controller
      */
     public function create()
     {
-        //
+        return view('categorias.create', [
+            'categoria' => new Categoria(['activo' => true]),
+        ]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(StoreCategoriaRequest $request)
     {
-        //
+        $datos = $request->validated();
+        $datos['nombre'] = trim($datos['nombre']);
+        $datos['activo'] = $request->boolean('activo');
+
+        Categoria::create($datos);
+
+        return redirect()->route('categorias.index')
+            ->with('ok', 'Categoría registrada correctamente.');
     }
 
     /**

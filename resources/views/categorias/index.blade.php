@@ -11,7 +11,7 @@
     <form method="GET" action="{{ route('categorias.index') }}">
         <div class="grid">
             <input type="search" name="buscar" value="{{ $buscar }}"
-                   placeholder="Buscar por nombre o descripción">
+                   placeholder="Buscar por nombre">
 
             <select name="estado">
                 <option value="activas" @selected($estado === 'activas')>Activas</option>
@@ -31,7 +31,7 @@
         <thead>
             <tr>
                 <th>Nombre</th>
-                <th>Descripción</th>
+
                 <th>Productos</th>
                 <th>Estado</th>
                 <th></th>
@@ -41,7 +41,7 @@
             @forelse ($categorias as $categoria)
                 <tr>
                     <td><strong>{{ $categoria->nombre }}</strong></td>
-                    <td>{{ $categoria->descripcion ?? '—' }}</td>
+
                     <td>{{ $categoria->productos_count }} prod.</td>
                     <td><x-estado :activo="$categoria->activo" /></td>
                     <td>
@@ -49,7 +49,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="5">No se encontraron categorías.</td></tr>
+                <tr><td colspan="4">No se encontraron categorías.</td></tr>
             @endforelse
         </tbody>
     </table>
