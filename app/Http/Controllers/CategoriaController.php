@@ -59,22 +59,32 @@ class CategoriaController extends Controller
      */
     public function show(Categoria $categoria)
     {
-        //
+        $productos = $categoria->productos()
+            ->with('marca')
+            ->orderBy('nombre')
+            ->take(10)
+            ->get();
+
+        return view('categorias.show', [
+            'categoria' => $categoria->loadCount('productos'),
+            'productos' => $productos,
+        ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Categoria $categoria)
     {
-        //
+        return view('categorias.edit', compact('categoria'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(UpdateCategoriaRequest $request, Categoria $categoria)
     {
-        //
+        $datos = $request->validated();
+        $datos['nombre'] = trim($datos['nombre']);
+        $datos['activo'] = $request->boolean('activo');
+
+        $categoria->update($datos);
+
+        return redirect()->route('categorias.show', $categoria)
+            ->with('ok', 'Datos de la categoría actualizados.');
     }
 }
