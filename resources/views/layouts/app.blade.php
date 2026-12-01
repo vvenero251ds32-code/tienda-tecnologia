@@ -11,6 +11,9 @@
         .aviso-error { border-left: 6px solid #b3261e; }
         .acciones    { display: flex; gap: 1rem; align-items: center; }
         .precio-tachado { text-decoration: line-through; opacity: 0.6; font-size: 0.9em; }
+
+        .estado-activo   { background: #e6f2ea; color: #2f7d52; }
+        .estado-inactivo { background: #f6e3e3; color: #b3261e; }
     </style>
 </head>
 <body>
@@ -20,7 +23,7 @@
             <ul>
                 <li><a href="{{ route('inicio') }}">Inicio</a></li>
                 <li><a href="{{ route('productos.index') }}">Catálogo</a></li>
-                <li><a href="#">Categorías</a></li>
+                <li><a href="{{ route('categorias.index') }}">Categorías</a></li>
                 <li><a href="#">Marcas</a></li>
                 <li><a href="#">Carrito</a></li>
                 <li><a href="#">Pedidos</a></li>

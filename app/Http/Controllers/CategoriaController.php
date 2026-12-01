@@ -5,15 +5,33 @@ namespace App\Http\Controllers;
 use App\Models\Categoria;
 use App\Http\Requests\StoreCategoriaRequest;
 use App\Http\Requests\UpdateCategoriaRequest;
+use Illuminate\Http\Request;
 
 class CategoriaController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $buscar = trim($request->input('buscar', ''));
+        $estado = $request->input('estado', 'activas');
+
+        $categorias = Categoria::query()
+            ->when($estado === 'activas', fn ($q) => $q->activas())
+            ->when($estado === 'inactivas', fn ($q) => $q->inactivas())
+            ->when($buscar, function ($q, $buscar) {
+                $q->where(function ($q) use ($buscar) {
+                    $q->where('nombre', 'ilike', "%$buscar%")
+                      ->orWhere('descripcion', 'ilike', "%$buscar%");
+                });
+            })
+            ->withCount('productos')
+            ->orderBy('nombre')
+            ->simplePaginate(10)
+            ->withQueryString();
+
+        return view('categorias.index', compact('categorias', 'buscar', 'estado'));
     }
 
     /**
