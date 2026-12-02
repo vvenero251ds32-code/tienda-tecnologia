@@ -87,4 +87,24 @@ class CategoriaController extends Controller
         return redirect()->route('categorias.show', $categoria)
             ->with('ok', 'Datos de la categoría actualizados.');
     }
+
+    public function cambiarEstado(Categoria $categoria)
+    {
+        $categoria->update(['activo' => ! $categoria->activo]);
+
+        if ($categoria->activo) {
+            return back()->with('ok', 'Categoría activada.');
+        }
+
+        $productosActivos = $categoria->productos()
+            ->where('activo', true)
+            ->count();
+
+        $aviso = 'Categoría desactivada: ya no aparecerá para nuevos registros.';
+        if ($productosActivos > 0) {
+            $aviso .= " Tiene $productosActivos productos activos asociados.";
+        }
+
+        return back()->with('ok', $aviso);
+    }
 }

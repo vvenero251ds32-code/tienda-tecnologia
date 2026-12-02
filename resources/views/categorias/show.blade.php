@@ -26,6 +26,16 @@
 
     <div class="acciones">
         <a href="{{ route('categorias.edit', $categoria) }}" role="button">Editar</a>
+
+        <form method="POST" action="{{ route('categorias.estado', $categoria) }}"
+              onsubmit="return confirm('¿Cambiar el estado de esta categoría?')">
+            @csrf
+            @method('PATCH')
+            <button type="submit" class="secondary">
+                {{ $categoria->activo ? 'Desactivar' : 'Activar' }}
+            </button>
+        </form>
+
         <a href="{{ route('categorias.index') }}">Volver al listado</a>
     </div>
 @endsection
