@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'documento_identidad', 'telefono'])]
+#[Fillable(['name', 'email', 'password', 'rol', 'documento_identidad', 'telefono'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -24,6 +24,22 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public const ROLES = [
+        'admin' => 'Administrador',
+        'almacenero'    => 'Almacenero',
+        'cliente'       => 'Cliente',
+    ];
+
+    public function tieneRol(string ...$roles): bool
+    {
+        return in_array($this->rol, $roles, true);
+    }
+
+    public function nombreRol(): string
+    {
+        return self::ROLES[$this->rol] ?? 'Sin rol';
     }
 
     public function direcciones(): HasMany
