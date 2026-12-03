@@ -16,4 +16,23 @@ Proyecto integrador de DSI406 Tecnología Backend (Laravel + PostgreSQL).
 7. `php artisan migrate`
 8. `php artisan serve`
 
+## Cuentas de prueba (Guía 05)
+
+Contraseña para todas las cuentas sembradas: `password`
+
+| Rol | Correo | Nombre | Acceso |
+| :--- | :--- | :--- | :--- |
+| Administrador (`admin`) | `admin@tienda.pe` | Administrador Tienda | Gestión total de productos, categorías y usuarios |
+| Cliente (`cliente`) | `cliente@tienda.pe` | Carlos Mendoza Quispe | Consulta de catálogo y fichas de productos |
+
+## Matriz de permisos por rol
+
+| Acción / Módulo | Administrador | Cliente | Visitante (sin sesión) |
+| :--- | :---: | :---: | :---: |
+| Iniciar y cerrar sesión (`/login`, `/logout`) | ✔ | ✔ | Solo `/login` |
+| Ver catálogo y ficha de productos | ✔ | ✔ | ✖ (redirige a `/login`) |
+| Crear, editar y eliminar productos | ✔ | ✖ (`403`) | ✖ |
+| Gestionar categorías y baja lógica | ✔ | ✖ (`403`) | ✖ |
+| Gestionar usuarios y asignar roles | ✔ | ✖ (`403`) | ✖ |
+
 Autor: Vanessa Emma Venero La Rosa
