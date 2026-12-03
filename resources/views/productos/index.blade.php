@@ -24,9 +24,9 @@
         <button type="submit">Filtrar</button>
     </form>
 
-    <p>
-        <a href="{{ route('productos.create') }}" role="button">+ Registrar producto</a>
-    </p>
+    @if (auth()->user()->tieneRol('admin', 'almacenero'))
+        <p><a href="{{ route('productos.create') }}" role="button">+ Registrar producto</a></p>
+    @endif
 
     <table>
         <thead>

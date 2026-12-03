@@ -25,11 +25,14 @@
             <ul><li><strong>{{ config('app.name') }}</strong></li></ul>
 
             @auth
-                <ul>
-                    <li><a href="{{ route('inicio') }}">Inicio</a></li>
+                <li><a href="{{ route('inicio') }}">Inicio</a></li>
                     <li><a href="{{ route('productos.index') }}">Catálogo</a></li>
-                    <li><a href="{{ route('categorias.index') }}">Categorías</a></li>
-                </ul>
+                    @if (auth()->user()->tieneRol('admin'))
+                        <li><a href="{{ route('categorias.index') }}">Categorías</a></li>
+                        <li><a href="#">Marcas</a></li>
+                    @endif
+                    <li><a href="#">Carrito</a></li>
+                    <li><a href="#">Pedidos</a></li>
                 <ul>
                     <li><small>{{ auth()->user()->name }}
                         · {{ auth()->user()->nombreRol() }}</small></li>

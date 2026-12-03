@@ -40,14 +40,18 @@
     @endforelse
 
     <div class="acciones">
-        <a href="{{ route('productos.edit', $producto) }}" role="button">Editar</a>
+        @if (auth()->user()->tieneRol('admin', 'almacenero'))
+            <a href="{{ route('productos.edit', $producto) }}" role="button">Editar</a>
+        @endif
 
-        <form method="POST" action="{{ route('productos.destroy', $producto) }}"
-              onsubmit="return confirm('¿Eliminar este producto del catálogo?')">
-            @csrf
-            @method('DELETE')
-            <button type="submit" class="secondary">Eliminar</button>
-        </form>
+        @if (auth()->user()->tieneRol('admin'))
+            <form method="POST" action="{{ route('productos.destroy', $producto) }}"
+                  onsubmit="return confirm('¿Eliminar este producto?')">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="secondary">Eliminar</button>
+            </form>
+        @endif
 
         <a href="{{ route('productos.index') }}">Volver al catálogo</a>
     </div>
