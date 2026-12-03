@@ -4,6 +4,7 @@ use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\SesionController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\UsuarioController;
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [SesionController::class, 'create'])
@@ -21,20 +22,22 @@ Route::middleware('auth')->group(function () {
     // Solo administrador
     Route::middleware('rol:admin')->group(function () {
         Route::resource('productos', ProductoController::class)
-            ->only(['destroy']);
+            ->only(['create', 'store', 'edit', 'update', 'destroy']);
 
         Route::resource('categorias', CategoriaController::class)
             ->except(['destroy']);
         Route::patch('categorias/{categoria}/estado',
             [CategoriaController::class, 'cambiarEstado'])
             ->name('categorias.estado');
+
+        Route::resource('usuarios', UsuarioController::class)
+            ->parameters(['usuarios' => 'usuario'])
+            ->except(['show']);
     });
 
-    // Administrador y almacenero
-    Route::middleware('rol:admin,almacenero')->group(function () {
-        Route::resource('productos', ProductoController::class)
-            ->only(['create', 'store', 'edit', 'update']);
-    });
+    // Cualquier usuario autenticado (va al final)
+    Route::resource('productos', ProductoController::class)
+        ->only(['index', 'show']);
 
     // Cualquier usuario autenticado (va al final)
     Route::resource('productos', ProductoController::class)

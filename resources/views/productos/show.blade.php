@@ -40,7 +40,7 @@
     @endforelse
 
     <div class="acciones">
-        @if (auth()->user()->tieneRol('admin', 'almacenero'))
+        @if (auth()->user()->tieneRol('admin'))
             <a href="{{ route('productos.edit', $producto) }}" role="button">Editar</a>
         @endif
 

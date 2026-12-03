@@ -30,6 +30,7 @@
                     @if (auth()->user()->tieneRol('admin'))
                         <li><a href="{{ route('categorias.index') }}">Categorías</a></li>
                         <li><a href="#">Marcas</a></li>
+                        <li><a href="{{ route('usuarios.index') }}">Usuarios</a></li>
                     @endif
                     <li><a href="#">Carrito</a></li>
                     <li><a href="#">Pedidos</a></li>
