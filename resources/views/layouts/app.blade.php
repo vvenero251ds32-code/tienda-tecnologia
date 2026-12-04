@@ -24,9 +24,11 @@
         <nav>
             <ul><li><strong>{{ config('app.name') }}</strong></li></ul>
 
-            @auth
+            <ul>
                 <li><a href="{{ route('inicio') }}">Inicio</a></li>
-                    <li><a href="{{ route('productos.index') }}">Catálogo</a></li>
+                <li><a href="{{ route('productos.index') }}">Catálogo</a></li>
+
+                @auth
                     @if (auth()->user()->tieneRol('admin'))
                         <li><a href="{{ route('categorias.index') }}">Categorías</a></li>
                         <li><a href="#">Marcas</a></li>
@@ -34,7 +36,11 @@
                     @endif
                     <li><a href="#">Carrito</a></li>
                     <li><a href="#">Pedidos</a></li>
-                <ul>
+                @endauth
+            </ul>
+
+            <ul>
+                @auth
                     <li><small>{{ auth()->user()->name }}
                         · {{ auth()->user()->nombreRol() }}</small></li>
                     <li>
@@ -43,8 +49,10 @@
                             <button type="submit" class="secondary outline">Salir</button>
                         </form>
                     </li>
-                </ul>
-            @endauth
+                @else
+                    <li><a href="{{ route('login') }}" role="button" class="outline">Iniciar sesión</a></li>
+                @endauth
+            </ul>
         </nav>
     </header>
     <main class="container">

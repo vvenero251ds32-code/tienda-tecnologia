@@ -3,7 +3,7 @@
 @section('titulo', 'Iniciar sesión')
 
 @section('contenido')
-    <article>
+    <article style="max-width: 480px; margin: 2rem auto;">
         <h1>Iniciar sesión</h1>
         <form method="POST" action="{{ route('login.store') }}" novalidate>
             @csrf
@@ -30,4 +30,4 @@
             <button type="submit">Ingresar</button>
         </form>
     </article>
-@endsectionD
+@endsection

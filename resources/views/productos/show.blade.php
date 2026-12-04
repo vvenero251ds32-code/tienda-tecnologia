@@ -40,11 +40,11 @@
     @endforelse
 
     <div class="acciones">
-        @if (auth()->user()->tieneRol('admin'))
+        @if (auth()->user()?->tieneRol('admin'))
             <a href="{{ route('productos.edit', $producto) }}" role="button">Editar</a>
         @endif
 
-        @if (auth()->user()->tieneRol('admin'))
+        @if (auth()->user()?->tieneRol('admin'))
             <form method="POST" action="{{ route('productos.destroy', $producto) }}"
                   onsubmit="return confirm('¿Eliminar este producto?')">
                 @csrf

@@ -3,9 +3,13 @@
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\SesionController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UsuarioController;
+use Illuminate\Support\Facades\Route;
 
+// Público: accesible para visitantes y usuarios autenticados
+Route::get('/', fn () => view('inicio'))->name('inicio');
+
+// Solo para quien NO ha iniciado sesión (Visitante)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [SesionController::class, 'create'])
         ->name('login');
@@ -14,8 +18,8 @@ Route::middleware('guest')->group(function () {
         ->name('login.store');
 });
 
+// Solo para quien SÍ inició sesión
 Route::middleware('auth')->group(function () {
-    Route::get('/', fn () => view('inicio'))->name('inicio');
     Route::post('/logout', [SesionController::class, 'destroy'])
         ->name('logout');
 
@@ -34,12 +38,8 @@ Route::middleware('auth')->group(function () {
             ->parameters(['usuarios' => 'usuario'])
             ->except(['show']);
     });
-
-    // Cualquier usuario autenticado (va al final)
-    Route::resource('productos', ProductoController::class)
-        ->only(['index', 'show']);
-
-    // Cualquier usuario autenticado (va al final)
-    Route::resource('productos', ProductoController::class)
-        ->only(['index', 'show']);
 });
+
+// Lectura pública de catálogo (va al final para no interceptar /productos/create)
+Route::resource('productos', ProductoController::class)
+    ->only(['index', 'show']);
