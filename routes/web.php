@@ -5,6 +5,7 @@ use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\SesionController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\MarcaController;
 
 // Público: accesible para visitantes y usuarios autenticados
 Route::get('/', fn () => view('inicio'))->name('inicio');
@@ -33,6 +34,12 @@ Route::middleware('auth')->group(function () {
         Route::patch('categorias/{categoria}/estado',
             [CategoriaController::class, 'cambiarEstado'])
             ->name('categorias.estado');
+
+        Route::resource('marcas', MarcaController::class)
+            ->except(['destroy']);
+        Route::patch('marcas/{marca}/estado',
+            [MarcaController::class, 'cambiarEstado'])
+            ->name('marcas.estado');
 
         Route::resource('usuarios', UsuarioController::class)
             ->parameters(['usuarios' => 'usuario'])
