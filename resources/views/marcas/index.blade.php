@@ -8,6 +8,19 @@
         <p>Fabricantes disponibles en el catálogo de la tienda</p>
     </hgroup>
 
+    <form method="GET" action="{{ route('marcas.index') }}" class="grid">
+        <input type="search" name="buscar" value="{{ $buscar }}"
+               placeholder="Buscar marca por nombre...">
+
+        <select name="estado">
+            <option value="">Todos los estados</option>
+            <option value="1" @selected($estado === '1')>Activas</option>
+            <option value="0" @selected($estado === '0')>Inactivas</option>
+        </select>
+
+        <button type="submit">Filtrar</button>
+    </form>
+
     <p><a href="{{ route('marcas.create') }}" role="button">+ Nueva marca</a></p>
 
     <table>

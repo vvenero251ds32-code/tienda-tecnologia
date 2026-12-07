@@ -5,16 +5,24 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreMarcaRequest;
 use App\Http\Requests\UpdateMarcaRequest;
 use App\Models\Marca;
+use Illuminate\Http\Request;
 
 class MarcaController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $marcas = Marca::withCount('productos')
-            ->orderBy('nombre')
-            ->paginate(10);
+        $buscar = trim((string) $request->query('buscar', ''));
+        $estado = $request->query('estado', '');
 
-        return view('marcas.index', compact('marcas'));
+        $marcas = Marca::withCount('productos')
+            ->when($buscar !== '', fn ($q) => $q->where('nombre', 'ilike', "%{$buscar}%"))
+            ->when($estado === '1', fn ($q) => $q->where('activo', true))
+            ->when($estado === '0', fn ($q) => $q->where('activo', false))
+            ->orderBy('nombre')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('marcas.index', compact('marcas', 'buscar', 'estado'));
     }
 
     public function create()
