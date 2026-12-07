@@ -29,14 +29,22 @@
                 <li><a href="{{ route('productos.index') }}">Catálogo</a></li>
 
                 @auth
-                    @if (auth()->user()->tieneRol('admin'))
-                        <li><a href="{{ route('categorias.index') }}">Categorías</a></li>
-                        <li><a href="{{ route('marcas.index') }}">Marcas</a></li>
-                        <li><a href="{{ route('usuarios.index') }}">Usuarios</a></li>
-                    @endif
-                    <li><a href="#">Carrito</a></li>
-                    <li><a href="#">Pedidos</a></li>
-                @endauth
+                        @if (auth()->user()->tieneRol('admin'))
+                            <li><a href="{{ route('categorias.index') }}">Categorías</a></li>
+                            <li><a href="{{ route('marcas.index') }}">Marcas</a></li>
+                            <li><a href="{{ route('usuarios.index') }}">Usuarios</a></li>
+                        @else
+                            @php
+                                $itemsCarrito = auth()->user()->carrito?->detalles()->sum('cantidad') ?? 0;
+                            @endphp
+                            <li>
+                                <a href="{{ route('carrito.index') }}">
+                                    Carrito{{ $itemsCarrito > 0 ? " ({$itemsCarrito})" : '' }}
+                                </a>
+                            </li>
+                            <li><a href="#">Pedidos</a></li>
+                        @endif
+                    @endauth
             </ul>
 
             <ul>

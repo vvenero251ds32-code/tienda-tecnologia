@@ -12,6 +12,8 @@ class CarritoDetalle extends Model
 
     protected $table = 'carrito_detalles';
 
+    public $timestamps = false;
+
     protected $fillable = ['carrito_id', 'producto_id', 'cantidad'];
 
     public function carrito(): BelongsTo

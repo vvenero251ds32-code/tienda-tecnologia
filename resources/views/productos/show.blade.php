@@ -53,6 +53,18 @@
             </form>
         @endif
 
+        @if (!auth()->check() || !auth()->user()->tieneRol('admin'))
+            @if ($producto->activo && $producto->stock > 0)
+                <form method="POST" action="{{ route('carrito.agregar', $producto) }}" class="acciones">
+                    @csrf
+                    <input type="number" name="cantidad" value="1" min="1" max="{{ $producto->stock }}"
+                           style="width: 5.5rem; margin-bottom: 0;">
+                    <button type="submit">Agregar al carrito</button>
+                </form>
+            @endif
+        @endif
+
         <a href="{{ route('productos.index') }}">Volver al catálogo</a>
+
     </div>
 @endsection

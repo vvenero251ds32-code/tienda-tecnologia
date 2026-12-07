@@ -44,7 +44,7 @@
                 <tr>
                     <td><code>{{ $producto->sku }}</code></td>
                     <td>
-                        <strong>{{ $producto->nombre }}</strong><br>
+                        <a href="{{ route('productos.show', $producto) }}"><strong>{{ $producto->nombre }}</strong></a><br>
                         <small>{{ $producto->modelo ?? 'Sin modelo' }}</small>
                     </td>
                     <td>{{ $producto->categoria->nombre }} · {{ $producto->marca->nombre }}</td>
@@ -58,7 +58,12 @@
                     </td>
                     <td>{{ $producto->stock }} unid.</td>
                     <td>
-                        <a href="{{ route('productos.show', $producto) }}">Ver</a>
+                        @if ((!auth()->check() || !auth()->user()->tieneRol('admin')) && $producto->activo && $producto->stock > 0)
+                            <form method="POST" action="{{ route('carrito.agregar', $producto) }}">
+                                @csrf
+                                <button type="submit" class="outline">+ Carrito</button>
+                            </form>
+                        @endif
                     </td>
                 </tr>
             @empty

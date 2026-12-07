@@ -6,6 +6,7 @@ use App\Http\Controllers\SesionController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\MarcaController;
+use App\Http\Controllers\CarritoController;
 
 // Público: accesible para visitantes y usuarios autenticados
 Route::get('/', fn () => view('inicio'))->name('inicio');
@@ -44,6 +45,20 @@ Route::middleware('auth')->group(function () {
         Route::resource('usuarios', UsuarioController::class)
             ->parameters(['usuarios' => 'usuario'])
             ->except(['show']);
+    });
+
+    // Solo cliente
+    Route::middleware('rol:cliente')->group(function () {
+        Route::get('/carrito', [CarritoController::class, 'index'])
+            ->name('carrito.index');
+        Route::post('/carrito/agregar/{producto}', [CarritoController::class, 'agregar'])
+            ->name('carrito.agregar');
+        Route::patch('/carrito/items/{detalle}', [CarritoController::class, 'actualizar'])
+            ->name('carrito.actualizar');
+        Route::delete('/carrito/items/{detalle}', [CarritoController::class, 'eliminar'])
+            ->name('carrito.eliminar');
+        Route::delete('/carrito', [CarritoController::class, 'vaciar'])
+            ->name('carrito.vaciar');
     });
 });
 
