@@ -23,7 +23,8 @@
 
     <p><a href="{{ route('marcas.create') }}" role="button">+ Nueva marca</a></p>
 
-    <table>
+    <article class="tabla-card">
+        <table>
         <thead>
             <tr>
                 <th>Nombre</th>
@@ -56,6 +57,7 @@
         @endforelse
         </tbody>
     </table>
+    </article>
 
     {{ $marcas->links() }}
 @endsection

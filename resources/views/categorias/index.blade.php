@@ -27,7 +27,8 @@
         <a href="{{ route('categorias.create') }}" role="button">+ Registrar categoría</a>
     </p>
 
-    <table>
+    <article class="tabla-card">
+        <table>
         <thead>
             <tr>
                 <th>Nombre</th>
@@ -53,6 +54,7 @@
             @endforelse
         </tbody>
     </table>
+    </article>
 
     {{ $categorias->links() }}
 @endsection

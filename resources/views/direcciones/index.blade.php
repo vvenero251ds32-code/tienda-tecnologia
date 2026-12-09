@@ -15,6 +15,7 @@
             <p>Aún no tienes direcciones de envío registradas.</p>
         </article>
     @else
+    <article class="tabla-card">
         <table>
             <thead>
                 <tr>
@@ -63,5 +64,7 @@
             @endforeach
             </tbody>
         </table>
+    </article>
+        
     @endif
 @endsection

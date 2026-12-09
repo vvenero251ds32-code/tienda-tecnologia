@@ -34,7 +34,7 @@ class ProductoController extends Controller
                 $consulta->where('categoria_id', $categoriaId);
             })
             ->orderBy('nombre')
-            ->simplePaginate(10)
+            ->simplePaginate(12)
             ->withQueryString();
 
         $categorias = Categoria::where('activo', true)->orderBy('nombre')->get();

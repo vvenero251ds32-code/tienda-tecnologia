@@ -71,16 +71,17 @@
             <form method="POST" action="{{ route('resenas.store', $producto) }}">
                 @csrf
                 <div class="grid">
-                    <label>Calificación
-                        <select name="calificacion" required>
+                    <div>
+                        <label style="margin-bottom: 0.35rem;">Calificación</label>
+                        @php $valorActual = (int) old('calificacion', $miResena?->calificacion ?? 5); @endphp
+                        <div class="star-rating">
                             @for ($i = 5; $i >= 1; $i--)
-                                <option value="{{ $i }}" @selected((int) old('calificacion', $miResena?->calificacion ?? 5) === $i)>
-                                    {{ $i }} {{ $i === 1 ? 'estrella' : 'estrellas' }}
-                                </option>
+                                <input type="radio" id="star{{ $i }}" name="calificacion" value="{{ $i }}" @checked($valorActual === $i) required>
+                                <label for="star{{ $i }}" title="{{ $i }} {{ $i === 1 ? 'estrella' : 'estrellas' }}">★</label>
                             @endfor
-                        </select>
+                        </div>
                         @error('calificacion') <small>{{ $message }}</small> @enderror
-                    </label>
+                    </div>
 
                     <label>Comentario (opcional)
                         <input name="comentario"
@@ -98,7 +99,7 @@
                 <div class="acciones" style="justify-content: space-between;">
                     <div>
                         <strong>{{ $resena->user->name }}</strong>
-                        · <mark>{{ $resena->calificacion }} / 5</mark>
+                        · <span class="estrellas-fijas" title="{{ $resena->calificacion }} de 5">{{ str_repeat('★', $resena->calificacion) }}{{ str_repeat('☆', 5 - $resena->calificacion) }}</span>
                         · <small>{{ $resena->created_at->format('d/m/Y') }}</small>
                     </div>
                     @if (auth()->check() && (auth()->user()->tieneRol('admin') || auth()->id() === $resena->user_id))

@@ -4,7 +4,7 @@
 
 @section('contenido')
     <hgroup>
-        <h1>Pedido #{{ $pedido->id }} — <mark>{{ ucfirst($pedido->estado) }}</mark></h1>
+        <h1>Pedido #{{ $pedido->id }} — <span class="badge-estado badge-{{ $pedido->estado }}">{{ ucfirst($pedido->estado) }}</span></h1>
         <p>Registrado el {{ $pedido->created_at->format('d/m/Y H:i') }} · Cliente: {{ $pedido->user->name }}</p>
     </hgroup>
 
@@ -36,7 +36,8 @@
         </article>
     </div>
 
-    <table>
+    <article class="tabla-card">
+        <table>
         <thead>
             <tr>
                 <th>SKU</th>
@@ -74,6 +75,7 @@
             </tr>
         </tfoot>
     </table>
+    </article>
 
     <article>
         <header><strong>Pagos registrados</strong></header>

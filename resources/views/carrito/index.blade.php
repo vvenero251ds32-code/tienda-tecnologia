@@ -14,6 +14,7 @@
             <a href="{{ route('productos.index') }}" role="button">Explorar catálogo</a>
         </article>
     @else
+    <article class="tabla-card">
         <table>
             <thead>
                 <tr>
@@ -40,13 +41,13 @@
                     </td>
                     <td>S/ {{ number_format($producto->precio_vigente, 2) }}</td>
                     <td>
-                        <form method="POST" action="{{ route('carrito.actualizar', $detalle) }}" class="acciones">
+                        <form method="POST" action="{{ route('carrito.actualizar', $detalle) }}" class="acciones" style="flex-wrap: nowrap;">
                             @csrf
                             @method('PATCH')
                             <input type="number" name="cantidad"
                                    value="{{ $detalle->cantidad }}"
                                    min="1" max="{{ max(1, $producto->stock) }}"
-                                   style="width: 5.5rem; margin-bottom: 0;">
+                                   style="width: 5rem; margin-bottom: 0;">
                             <button type="submit" class="secondary outline">Actualizar</button>
                         </form>
                     </td>
@@ -68,7 +69,8 @@
                 </tr>
             </tfoot>
         </table>
-
+    </article>
+        
         <div class="acciones">
             <a href="{{ route('productos.index') }}" class="secondary" role="button">Seguir comprando</a>
 

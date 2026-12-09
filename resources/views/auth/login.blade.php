@@ -3,8 +3,11 @@
 @section('titulo', 'Iniciar sesión')
 
 @section('contenido')
-    <article style="max-width: 480px; margin: 2rem auto;">
-        <h1>Iniciar sesión</h1>
+    <article style="max-width: 440px; margin: 2.5rem auto; padding: 2rem;">
+    <header style="margin: -2rem -2rem 1.5rem -2rem; padding: 1.25rem 2rem;">
+        <h2 style="margin: 0; font-size: 1.35rem;">⚡ Iniciar sesión</h2>
+        <small style="color: #64748b;">Accede a tu cuenta de {{ config('app.name') }}</small>
+    </header>
         <form method="POST" action="{{ route('login.store') }}" novalidate>
             @csrf
 

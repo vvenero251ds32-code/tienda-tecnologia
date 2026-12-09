@@ -6,7 +6,8 @@
     <h1>Usuarios del sistema</h1>
     <p><a href="{{ route('usuarios.create') }}" role="button">+ Nuevo usuario</a></p>
 
-    <table>
+    <article class="tabla-card">
+        <table>
         <thead>
             <tr>
                 <th>Nombre</th>
@@ -37,6 +38,7 @@
         @endforeach
         </tbody>
     </table>
+    </article>
 
     {{ $usuarios->links() }}
 @endsection
