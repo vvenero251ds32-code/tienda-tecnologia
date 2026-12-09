@@ -29,15 +29,6 @@
         <p><strong>Estado:</strong> {{ $producto->activo ? 'Activo' : 'Inactivo' }}</p>
     </article>
 
-    <h2>Últimas reseñas de clientes</h2>
-    @forelse ($resenas as $resena)
-        <article>
-            <strong>{{ $resena->user->name }}</strong> · Calificación: {{ $resena->calificacion }}/5
-            <p>{{ $resena->comentario }}</p>
-        </article>
-    @empty
-        <p>Este producto aún no tiene reseñas registradas.</p>
-    @endforelse
 
     <div class="acciones">
         @if (auth()->user()?->tieneRol('admin'))
@@ -67,4 +58,63 @@
         <a href="{{ route('productos.index') }}">Volver al catálogo</a>
 
     </div>
+    
+    <article>
+        <header>
+            <strong>Reseñas de clientes</strong>
+            @if ($producto->resenas->isNotEmpty())
+                — <strong>{{ number_format($promedio, 1) }} / 5</strong> ({{ $producto->resenas->count() }} {{ $producto->resenas->count() === 1 ? 'reseña' : 'reseñas' }})
+            @endif
+        </header>
+
+        @if ($puedeResenar)
+            <form method="POST" action="{{ route('resenas.store', $producto) }}">
+                @csrf
+                <div class="grid">
+                    <label>Calificación
+                        <select name="calificacion" required>
+                            @for ($i = 5; $i >= 1; $i--)
+                                <option value="{{ $i }}" @selected((int) old('calificacion', $miResena?->calificacion ?? 5) === $i)>
+                                    {{ $i }} {{ $i === 1 ? 'estrella' : 'estrellas' }}
+                                </option>
+                            @endfor
+                        </select>
+                        @error('calificacion') <small>{{ $message }}</small> @enderror
+                    </label>
+
+                    <label>Comentario (opcional)
+                        <input name="comentario"
+                               value="{{ old('comentario', $miResena?->comentario) }}"
+                               placeholder="Comparte tu experiencia con el producto...">
+                        @error('comentario') <small>{{ $message }}</small> @enderror
+                    </label>
+                </div>
+                <button type="submit">{{ $miResena ? 'Actualizar mi reseña' : 'Publicar reseña' }}</button>
+            </form>
+        @endif
+
+        @forelse ($producto->resenas as $resena)
+            <div style="border-top: 1px solid var(--pico-muted-border-color); padding-top: 0.75rem; margin-top: 0.75rem;">
+                <div class="acciones" style="justify-content: space-between;">
+                    <div>
+                        <strong>{{ $resena->user->name }}</strong>
+                        · <mark>{{ $resena->calificacion }} / 5</mark>
+                        · <small>{{ $resena->created_at->format('d/m/Y') }}</small>
+                    </div>
+                    @if (auth()->check() && (auth()->user()->tieneRol('admin') || auth()->id() === $resena->user_id))
+                        <form method="POST" action="{{ route('resenas.destroy', $resena) }}">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="contrast outline" style="padding: 0.25rem 0.6rem; font-size: 0.85rem;">Eliminar</button>
+                        </form>
+                    @endif
+                </div>
+                @if ($resena->comentario)
+                    <p style="margin-top: 0.35rem; margin-bottom: 0;">{{ $resena->comentario }}</p>
+                @endif
+            </div>
+        @empty
+            <p><small>Este producto aún no tiene reseñas.</small></p>
+        @endforelse
+    </article>
 @endsection

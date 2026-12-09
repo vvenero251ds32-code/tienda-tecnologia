@@ -10,6 +10,7 @@ use App\Http\Controllers\CarritoController;
 use App\Http\Controllers\DireccionController;
 use App\Http\Controllers\PedidoController;
 use App\Http\Controllers\PagoController;
+use App\Http\Controllers\ResenaController;
 
 // Público: accesible para visitantes y usuarios autenticados
 Route::get('/', fn () => view('inicio'))->name('inicio');
@@ -33,6 +34,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/pedidos/{pedido}', [PedidoController::class, 'show'])
         ->whereNumber('pedido')
         ->name('pedidos.show');
+
+    Route::delete('/resenas/{resena}', [ResenaController::class, 'destroy'])
+        ->name('resenas.destroy');
 
     // Solo administrador
     Route::middleware('rol:admin')->group(function () {
@@ -89,6 +93,9 @@ Route::middleware('auth')->group(function () {
 
         Route::post('/pedidos/{pedido}/pagos', [PagoController::class, 'store'])
             ->name('pagos.store');
+
+        Route::post('/productos/{producto}/resenas', [ResenaController::class, 'store'])
+            ->name('resenas.store');
     });
 });
 

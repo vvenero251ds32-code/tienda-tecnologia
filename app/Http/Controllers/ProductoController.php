@@ -8,6 +8,8 @@ use App\Models\Categoria;
 use App\Models\Marca;
 use App\Models\Producto;
 use Illuminate\Http\Request;
+use App\Models\Pedido;
+use Illuminate\Support\Facades\Auth;
 
 class ProductoController extends Controller
 {
@@ -71,15 +73,28 @@ class ProductoController extends Controller
      */
     public function show(Producto $producto)
     {
-        $producto->load(['categoria', 'marca']);
+        /** @var \App\Models\User|null $usuario */
+        $usuario = Auth::user();
 
-        $resenas = $producto->resenas()
-            ->with('user')
-            ->latest()
-            ->take(5)
-            ->get();
+        abort_if(! $producto->activo && (! $usuario || ! $usuario->tieneRol('admin')), 404);
 
-        return view('productos.show', compact('producto', 'resenas'));
+        $producto->load(['categoria', 'marca', 'resenas' => fn ($q) => $q->with('user')->latest()]);
+
+        $puedeResenar = false;
+        $miResena = null;
+
+        if ($usuario && $usuario->tieneRol('cliente')) {
+            $puedeResenar = Pedido::where('user_id', $usuario->id)
+                ->where('estado', 'entregado')
+                ->whereHas('detalles', fn ($q) => $q->where('producto_id', $producto->id))
+                ->exists();
+
+            $miResena = $producto->resenas->firstWhere('user_id', $usuario->id);
+        }
+
+        $promedio = $producto->resenas->avg('calificacion');
+
+        return view('productos.show', compact('producto', 'puedeResenar', 'miResena', 'promedio'));
     }
 
     public function edit(Producto $producto)
