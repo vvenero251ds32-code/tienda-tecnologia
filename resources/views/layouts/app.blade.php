@@ -43,6 +43,7 @@
                                 </a>
                             </li>
                             <li><a href="#">Pedidos</a></li>
+                            <li><a href="{{ route('direcciones.index') }}">Direcciones</a></li>
                         @endif
                     @endauth
             </ul>

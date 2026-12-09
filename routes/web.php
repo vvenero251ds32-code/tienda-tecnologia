@@ -7,6 +7,7 @@ use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\MarcaController;
 use App\Http\Controllers\CarritoController;
+use App\Http\Controllers\DireccionController;
 
 // Público: accesible para visitantes y usuarios autenticados
 Route::get('/', fn () => view('inicio'))->name('inicio');
@@ -59,6 +60,13 @@ Route::middleware('auth')->group(function () {
             ->name('carrito.eliminar');
         Route::delete('/carrito', [CarritoController::class, 'vaciar'])
             ->name('carrito.vaciar');
+
+        Route::resource('direcciones', DireccionController::class)
+            ->parameters(['direcciones' => 'direccion'])
+            ->except(['show']);
+        Route::patch('/direcciones/{direccion}/principal',
+            [DireccionController::class, 'marcarPrincipal'])
+            ->name('direcciones.principal');
     });
 });
 
