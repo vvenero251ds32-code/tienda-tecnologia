@@ -33,6 +33,7 @@
                             <li><a href="{{ route('categorias.index') }}">Categorías</a></li>
                             <li><a href="{{ route('marcas.index') }}">Marcas</a></li>
                             <li><a href="{{ route('usuarios.index') }}">Usuarios</a></li>
+                            <li><a href="{{ route('pedidos.index') }}">Pedidos</a></li>
                         @else
                             @php
                                 $itemsCarrito = auth()->user()->carrito?->detalles()->sum('cantidad') ?? 0;
@@ -42,7 +43,7 @@
                                     Carrito{{ $itemsCarrito > 0 ? " ({$itemsCarrito})" : '' }}
                                 </a>
                             </li>
-                            <li><a href="#">Pedidos</a></li>
+                            <li><a href="{{ route('pedidos.index') }}">Pedidos</a></li>
                             <li><a href="{{ route('direcciones.index') }}">Direcciones</a></li>
                         @endif
                     @endauth

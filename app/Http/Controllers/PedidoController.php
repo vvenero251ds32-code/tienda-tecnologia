@@ -1,0 +1,237 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Carrito;
+use App\Models\Direccion;
+use App\Models\Pedido;
+use App\Models\Producto;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class PedidoController extends Controller
+{
+    public function index(Request $request)
+    {
+        $user = $request->user();
+        $estado = $request->query('estado', '');
+
+        $query = Pedido::with(['direccion', 'user'])
+            ->withCount('detalles')
+            ->when(! $user->tieneRol('admin'), fn ($q) => $q->where('user_id', $user->id))
+            ->when($estado !== '', fn ($q) => $q->where('estado', $estado))
+            ->latest();
+
+        $pedidos = $query->paginate(10)->withQueryString();
+
+        return view('pedidos.index', compact('pedidos', 'estado'));
+    }
+
+    public function create(Request $request)
+    {
+        $user = $request->user();
+        $carrito = Carrito::where('user_id', $user->id)->first();
+
+        $detalles = $carrito
+            ? $carrito->detalles()->with(['producto.marca'])->orderBy('id')->get()
+            : collect();
+
+        if ($detalles->isEmpty()) {
+            return redirect()->route('carrito.index')
+                ->with('error', 'Tu carrito está vacío. Agrega productos antes de confirmar un pedido.');
+        }
+
+        $direcciones = $user->direcciones()
+            ->orderByDesc('es_principal')
+            ->orderByDesc('id')
+            ->get();
+
+        if ($direcciones->isEmpty()) {
+            return redirect()->route('direcciones.create')
+                ->with('error', 'Registra primero una dirección de envío para continuar con tu compra.');
+        }
+
+        $total = $detalles->sum(fn ($d) => $d->cantidad * $d->producto->precio_vigente);
+        $impuestos = round($total - ($total / 1.18), 2);
+        $subtotal = $total;
+
+        return view('pedidos.create', compact('detalles', 'direcciones', 'subtotal', 'impuestos', 'total'));
+    }
+
+    public function store(Request $request)
+    {
+        $user = $request->user();
+
+        $datos = $request->validate([
+            'direccion_id' => ['required', 'integer'],
+        ], [
+            'direccion_id.required' => 'Selecciona una dirección de envío.',
+        ]);
+
+        $direccion = Direccion::where('id', $datos['direccion_id'])
+            ->where('user_id', $user->id)
+            ->first();
+
+        if (! $direccion) {
+            return back()->with('error', 'La dirección seleccionada no es válida.');
+        }
+
+        $carrito = Carrito::where('user_id', $user->id)->first();
+        if (! $carrito) {
+            return redirect()->route('carrito.index')
+                ->with('error', 'No se encontró un carrito activo.');
+        }
+
+        try {
+            $pedido = DB::transaction(function () use ($user, $carrito, $direccion) {
+                $detallesCarrito = $carrito->detalles()->with('producto')->get();
+
+                if ($detallesCarrito->isEmpty()) {
+                    throw new \RuntimeException('Tu carrito está vacío.');
+                }
+
+                $totalBruto = 0;
+                $lineas = [];
+
+                foreach ($detallesCarrito as $item) {
+                    // Bloquea fila de producto para evitar sobreventa concurrente
+                    $producto = Producto::where('id', $item->producto_id)
+                        ->lockForUpdate()
+                        ->firstOrFail();
+
+                    if (! $producto->activo) {
+                        throw new \RuntimeException("El producto «{$producto->nombre}» ya no está disponible.");
+                    }
+
+                    if ($item->cantidad > $producto->stock) {
+                        throw new \RuntimeException(
+                            "Stock insuficiente para «{$producto->nombre}» (disponible: {$producto->stock})."
+                        );
+                    }
+
+                    $precioRegular = (float) $producto->precio_regular;
+                    $precioAplicado = (float) $producto->precio_vigente;
+                    $subtotalLinea = round($item->cantidad * $precioAplicado, 2);
+                    $totalBruto = round($totalBruto + $subtotalLinea, 2);
+
+                    $lineas[] = [
+                        'producto'                 => $producto,
+                        'sku_producto'             => $producto->sku,
+                        'nombre_producto'          => $producto->nombre,
+                        'cantidad'                 => $item->cantidad,
+                        'precio_regular_unitario'  => $precioRegular,
+                        'precio_unitario_aplicado' => $precioAplicado,
+                        'meses_garantia_aplicados' => $producto->meses_garantia,
+                        'subtotal_linea'           => $subtotalLinea,
+                    ];
+                }
+
+               $subtotal = $totalBruto;
+                $tasaImpuesto = 18.00;
+                $impuestos = round($totalBruto - ($totalBruto / 1.18), 2);
+                $total = $totalBruto;
+
+                $pedido = Pedido::create([
+                    'user_id'         => $user->id,
+                    'direccion_id'    => $direccion->id,
+                    'subtotal'        => $subtotal,
+                    'descuento_total' => 0,
+                    'costo_envio'     => 0,
+                    'impuestos'       => $impuestos,
+                    'tasa_impuesto'   => $tasaImpuesto,
+                    'total'           => $total,
+                    'estado'          => 'pendiente',
+                ]);
+
+                foreach ($lineas as $linea) {
+                    $producto = $linea['producto'];
+                    unset($linea['producto']);
+                    $linea['producto_id'] = $producto->id;
+
+                    $pedido->detalles()->create($linea);
+
+                    // Descuenta stock
+                    $producto->decrement('stock', $linea['cantidad']);
+                }
+
+                // Vacía el carrito
+                $carrito->detalles()->delete();
+
+                return $pedido;
+            });
+        } catch (\RuntimeException $e) {
+            return redirect()->route('carrito.index')->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('pedidos.show', $pedido)
+            ->with('ok', "Pedido #{$pedido->id} registrado correctamente. Ahora puedes registrar su pago.");
+    }
+
+    public function show(Request $request, Pedido $pedido)
+    {
+        $user = $request->user();
+        abort_unless($user->tieneRol('admin') || $pedido->user_id === $user->id, 403);
+
+        $pedido->load(['user', 'direccion', 'detalles.producto', 'pagos.confirmador']);
+
+        return view('pedidos.show', compact('pedido'));
+    }
+
+    public function actualizarEstado(Request $request, Pedido $pedido)
+    {
+        abort_unless($request->user()->tieneRol('admin'), 403);
+
+        $datos = $request->validate([
+            'estado'             => ['required', 'in:enviado,entregado,cancelado'],
+            'empresa_envio'      => ['required_if:estado,enviado', 'nullable', 'string', 'max:100'],
+            'codigo_seguimiento' => ['required_if:estado,enviado', 'nullable', 'string', 'max:100'],
+        ], [
+            'empresa_envio.required_if'      => 'Indica la empresa de envío para despachar el pedido.',
+            'codigo_seguimiento.required_if' => 'Indica el código de seguimiento del envío.',
+        ]);
+
+        $nuevoEstado = $datos['estado'];
+
+        if ($pedido->estado === 'cancelado' || $pedido->estado === 'entregado') {
+            return back()->with('error', 'Este pedido ya se encuentra finalizado y no puede cambiar de estado.');
+        }
+
+        if ($nuevoEstado === 'enviado' && $pedido->estado !== 'pagado') {
+            return back()->with('error', 'Solo se pueden despachar pedidos que ya estén pagados.');
+        }
+
+        if ($nuevoEstado === 'entregado' && $pedido->estado !== 'enviado') {
+            return back()->with('error', 'Solo se pueden marcar como entregados los pedidos previamente enviados.');
+        }
+
+        DB::transaction(function () use ($pedido, $nuevoEstado, $datos) {
+            if ($nuevoEstado === 'enviado') {
+                $pedido->update([
+                    'estado'             => 'enviado',
+                    'empresa_envio'      => trim($datos['empresa_envio']),
+                    'codigo_seguimiento' => trim($datos['codigo_seguimiento']),
+                    'enviado_en'         => now(),
+                ]);
+            } elseif ($nuevoEstado === 'entregado') {
+                $pedido->update([
+                    'estado'       => 'entregado',
+                    'entregado_en' => now(),
+                ]);
+            } elseif ($nuevoEstado === 'cancelado') {
+                // Restaura el stock de cada producto
+                foreach ($pedido->detalles as $detalle) {
+                    $detalle->producto()->increment('stock', $detalle->cantidad);
+                }
+
+                $pedido->update([
+                    'estado'              => 'cancelado',
+                    'cancelado_en'        => now(),
+                    'comprobante_anulado_en' => $pedido->numero_comprobante ? now() : null,
+                ]);
+            }
+        });
+
+        return redirect()->route('pedidos.show', $pedido)
+            ->with('ok', "Estado del pedido actualizado a «{$nuevoEstado}».");
+    }
+}

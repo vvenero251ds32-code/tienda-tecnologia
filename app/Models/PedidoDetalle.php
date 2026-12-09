@@ -12,6 +12,8 @@ class PedidoDetalle extends Model
 
     protected $table = 'pedido_detalles';
 
+    public $timestamps = false;
+
     protected $fillable = [
         'pedido_id', 'producto_id', 'sku_producto', 'nombre_producto',
         'cantidad', 'precio_regular_unitario', 'precio_unitario_aplicado',

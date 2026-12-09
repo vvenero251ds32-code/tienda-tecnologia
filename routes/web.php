@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\MarcaController;
 use App\Http\Controllers\CarritoController;
 use App\Http\Controllers\DireccionController;
+use App\Http\Controllers\PedidoController;
 
 // Público: accesible para visitantes y usuarios autenticados
 Route::get('/', fn () => view('inicio'))->name('inicio');
@@ -25,6 +26,12 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [SesionController::class, 'destroy'])
         ->name('logout');
+
+    Route::get('/pedidos', [PedidoController::class, 'index'])
+        ->name('pedidos.index');
+    Route::get('/pedidos/{pedido}', [PedidoController::class, 'show'])
+        ->whereNumber('pedido')
+        ->name('pedidos.show');
 
     // Solo administrador
     Route::middleware('rol:admin')->group(function () {
@@ -46,6 +53,9 @@ Route::middleware('auth')->group(function () {
         Route::resource('usuarios', UsuarioController::class)
             ->parameters(['usuarios' => 'usuario'])
             ->except(['show']);
+
+        Route::patch('/pedidos/{pedido}/estado', [PedidoController::class, 'actualizarEstado'])
+            ->name('pedidos.estado');
     });
 
     // Solo cliente
@@ -67,6 +77,11 @@ Route::middleware('auth')->group(function () {
         Route::patch('/direcciones/{direccion}/principal',
             [DireccionController::class, 'marcarPrincipal'])
             ->name('direcciones.principal');
+
+        Route::get('/pedidos/crear', [PedidoController::class, 'create'])
+            ->name('pedidos.create');
+        Route::post('/pedidos', [PedidoController::class, 'store'])
+            ->name('pedidos.store');
     });
 });
 

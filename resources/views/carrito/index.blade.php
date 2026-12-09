@@ -77,6 +77,8 @@
                 @method('DELETE')
                 <button type="submit" class="secondary outline">Vaciar carrito</button>
             </form>
+
+            <a href="{{ route('pedidos.create') }}" role="button">Confirmar pedido</a>
         </div>
     @endif
 @endsection
