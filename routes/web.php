@@ -9,6 +9,7 @@ use App\Http\Controllers\MarcaController;
 use App\Http\Controllers\CarritoController;
 use App\Http\Controllers\DireccionController;
 use App\Http\Controllers\PedidoController;
+use App\Http\Controllers\PagoController;
 
 // Público: accesible para visitantes y usuarios autenticados
 Route::get('/', fn () => view('inicio'))->name('inicio');
@@ -56,6 +57,9 @@ Route::middleware('auth')->group(function () {
 
         Route::patch('/pedidos/{pedido}/estado', [PedidoController::class, 'actualizarEstado'])
             ->name('pedidos.estado');
+        
+        Route::patch('/pagos/{pago}/validar', [PagoController::class, 'validar'])
+            ->name('pagos.validar');
     });
 
     // Solo cliente
@@ -82,6 +86,9 @@ Route::middleware('auth')->group(function () {
             ->name('pedidos.create');
         Route::post('/pedidos', [PedidoController::class, 'store'])
             ->name('pedidos.store');
+
+        Route::post('/pedidos/{pedido}/pagos', [PagoController::class, 'store'])
+            ->name('pagos.store');
     });
 });
 

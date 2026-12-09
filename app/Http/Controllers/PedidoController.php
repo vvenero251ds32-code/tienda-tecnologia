@@ -172,7 +172,7 @@ class PedidoController extends Controller
         $user = $request->user();
         abort_unless($user->tieneRol('admin') || $pedido->user_id === $user->id, 403);
 
-        $pedido->load(['user', 'direccion', 'detalles.producto', 'pagos.confirmador']);
+        $pedido->load(['user', 'direccion', 'detalles.producto', 'pagos.validador']);
 
         return view('pedidos.show', compact('pedido'));
     }

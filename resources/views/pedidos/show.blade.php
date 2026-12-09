@@ -75,6 +75,91 @@
         </tfoot>
     </table>
 
+    <article>
+        <header><strong>Pagos registrados</strong></header>
+
+        @if ($pedido->pagos->isNotEmpty())
+            <table>
+                <thead>
+                    <tr>
+                        <th>Método</th>
+                        <th>Monto</th>
+                        <th>Referencia</th>
+                        <th>Estado</th>
+                        <th>Fecha</th>
+                        @if (auth()->user()->tieneRol('admin'))
+                            <th>Acción</th>
+                        @endif
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach ($pedido->pagos as $pago)
+                    <tr>
+                        <td>{{ $pago->metodo === 'pasarela_simulada' ? 'Pasarela simulada' : 'Transferencia bancaria' }}</td>
+                        <td>S/ {{ number_format($pago->monto, 2) }}</td>
+                        <td>{{ $pago->referencia ?? '—' }}</td>
+                        <td><mark>{{ ucfirst($pago->estado) }}</mark></td>
+                        <td>{{ ($pago->pagado_en ?? $pago->created_at)->format('d/m/Y H:i') }}</td>
+                        @if (auth()->user()->tieneRol('admin'))
+                            <td class="acciones">
+                                @if ($pago->estado === 'pendiente')
+                                    <form method="POST" action="{{ route('pagos.validar', $pago) }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="accion" value="confirmar">
+                                        <button type="submit">Confirmar</button>
+                                    </form>
+                                    <form method="POST" action="{{ route('pagos.validar', $pago) }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="accion" value="rechazar">
+                                        <button type="submit" class="contrast outline">Rechazar</button>
+                                    </form>
+                                @else
+                                    <small>{{ $pago->validador ? 'Por ' . $pago->validador->name : 'Automático' }}</small>
+                                @endif
+                            </td>
+                        @endif
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
+        @else
+            <p><small>Aún no se ha registrado ningún pago para este pedido.</small></p>
+        @endif
+
+        @php
+            $tienePagoActivo = $pedido->pagos->whereIn('estado', ['pendiente', 'confirmado'])->isNotEmpty();
+        @endphp
+
+        @if (auth()->user()->id === $pedido->user_id && $pedido->estado === 'pendiente' && ! $tienePagoActivo)
+            <form method="POST" action="{{ route('pagos.store', $pedido) }}">
+                @csrf
+                <div class="grid">
+                    <label>Método de pago
+                        <select name="metodo">
+                            <option value="pasarela_simulada" @selected(old('metodo') === 'pasarela_simulada')>
+                                Pasarela simulada (confirmación inmediata)
+                            </option>
+                            <option value="transferencia" @selected(old('metodo') === 'transferencia')>
+                                Transferencia bancaria (requiere validación)
+                            </option>
+                        </select>
+                        @error('metodo') <small>{{ $message }}</small> @enderror
+                    </label>
+
+                    <label>N.° de operación / referencia (obligatorio si es transferencia)
+                        <input name="referencia" value="{{ old('referencia') }}"
+                               placeholder="Ej. OP-98451236"
+                               @error('referencia') aria-invalid="true" @enderror>
+                        @error('referencia') <small>{{ $message }}</small> @enderror
+                    </label>
+                </div>
+                <button type="submit">Registrar pago (S/ {{ number_format($pedido->total, 2) }})</button>
+            </form>
+        @endif
+    </article>
+
     @if (auth()->user()->tieneRol('admin') && !in_array($pedido->estado, ['entregado', 'cancelado']))
         <article>
             <header><strong>Actualizar estado del pedido (Administrador)</strong></header>
