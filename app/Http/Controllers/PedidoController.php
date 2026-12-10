@@ -8,21 +8,48 @@ use App\Models\Pedido;
 use App\Models\Producto;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
 
 class PedidoController extends Controller
 {
     public function index(Request $request)
     {
-        $user = $request->user();
-        $estado = $request->query('estado', '');
+        $request->validate([
+            'fecha'  => ['nullable', 'date_format:Y-m-d'],
+            'estado' => ['nullable', Rule::in(Pedido::ESTADOS)],
+            'buscar' => ['nullable', 'string', 'max:100'],
+        ], [
+            'fecha.date_format' => 'La fecha del filtro no es válida.',
+            'estado.in'         => 'El estado del filtro no es válido.',
+        ]);
 
-        $query = Pedido::with(['direccion', 'user'])
+        $estado = (string) $request->query('estado', '');
+
+        $pedidos = Pedido::query()
+            ->visiblesPara($request->user())
+            ->with(['direccion', 'user'])
             ->withCount('detalles')
-            ->when(! $user->tieneRol('admin'), fn ($q) => $q->where('user_id', $user->id))
-            ->when($estado !== '', fn ($q) => $q->where('estado', $estado))
-            ->latest();
-
-        $pedidos = $query->paginate(10)->withQueryString();
+            ->when($request->filled('fecha'), function ($q) use ($request) {
+                $dia = Carbon::parse($request->input('fecha'));
+                $q->whereBetween('created_at', [
+                    $dia->copy()->startOfDay(),
+                    $dia->copy()->endOfDay(),
+                ]);
+            })
+            ->when($request->filled('estado'), fn ($q) => $q->where('estado', $request->input('estado')))
+            ->when($request->filled('buscar') && $request->user()->tieneRol('admin'), function ($q) use ($request) {
+                $buscar = trim($request->input('buscar'));
+                $q->whereHas('user', function ($u) use ($buscar) {
+                    $u->where(function ($u) use ($buscar) {
+                        $u->where('name', 'ilike', "%{$buscar}%")
+                          ->orWhere('documento_identidad', 'like', "{$buscar}%");
+                    });
+                });
+            })
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
 
         return view('pedidos.index', compact('pedidos', 'estado'));
     }

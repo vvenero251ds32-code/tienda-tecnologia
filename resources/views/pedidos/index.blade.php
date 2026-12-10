@@ -9,14 +9,32 @@
     </hgroup>
 
     <form method="GET" action="{{ route('pedidos.index') }}" class="grid">
-        <select name="estado">
-            <option value="">Todos los estados</option>
-            @foreach (['pendiente', 'pagado', 'enviado', 'entregado', 'cancelado'] as $est)
-                <option value="{{ $est }}" @selected($estado === $est)>{{ ucfirst($est) }}</option>
-            @endforeach
-        </select>
-        <button type="submit">Filtrar</button>
-    </form>
+            <label>Fecha
+                <input type="date" name="fecha" value="{{ request('fecha') }}">
+            </label>
+            <label>Estado
+                <select name="estado">
+                    <option value="">Todos los estados</option>
+                    @foreach (\App\Models\Pedido::ESTADOS as $est)
+                        <option value="{{ $est }}" @selected($estado === $est)>{{ ucfirst($est) }}</option>
+                    @endforeach
+                </select>
+            </label>
+            @if (auth()->user()->tieneRol('admin'))
+                <label>Cliente
+                    <input type="search" name="buscar" placeholder="Nombre o documento"
+                           value="{{ request('buscar') }}">
+                </label>
+            @endif
+            <div style="display: flex; align-items: end;">
+                <button type="submit" style="width: 100%;">Filtrar</button>
+            </div>
+        </form>
+
+        <div class="acciones">
+            <a href="{{ route('pedidos.index', ['fecha' => today()->toDateString()]) }}">Pedidos de hoy</a>
+            <a href="{{ route('pedidos.index') }}">Quitar filtros</a>
+        </div>
 
     <article class="tabla-card">
             <table>
