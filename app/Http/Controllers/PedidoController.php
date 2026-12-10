@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
+use App\Http\Requests\StorePedidoRequest;
 
 class PedidoController extends Controller
 {
@@ -85,23 +86,12 @@ class PedidoController extends Controller
         return view('pedidos.create', compact('detalles', 'direcciones', 'subtotal', 'impuestos', 'total'));
     }
 
-    public function store(Request $request)
+    public function store(StorePedidoRequest $request)
     {
         $user = $request->user();
 
-        $datos = $request->validate([
-            'direccion_id' => ['required', 'integer'],
-        ], [
-            'direccion_id.required' => 'Selecciona una dirección de envío.',
-        ]);
-
-        $direccion = Direccion::where('id', $datos['direccion_id'])
-            ->where('user_id', $user->id)
-            ->first();
-
-        if (! $direccion) {
-            return back()->with('error', 'La dirección seleccionada no es válida.');
-        }
+        $datos = $request->validated();
+        $direccion = Direccion::findOrFail($datos['direccion_id']);
 
         $carrito = Carrito::where('user_id', $user->id)->first();
         if (! $carrito) {
