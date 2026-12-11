@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use App\Http\Requests\StorePedidoRequest;
+use Illuminate\Support\Facades\Gate;
+
 
 class PedidoController extends Controller
 {
@@ -187,7 +189,7 @@ class PedidoController extends Controller
     public function show(Request $request, Pedido $pedido)
     {
         $user = $request->user();
-        abort_unless($user->tieneRol('admin') || $pedido->user_id === $user->id, 403);
+        Gate::authorize('view', $pedido);
 
         $pedido->load(['user', 'direccion', 'detalles.producto', 'pagos.validador']);
 
@@ -196,7 +198,7 @@ class PedidoController extends Controller
 
     public function actualizarEstado(Request $request, Pedido $pedido)
     {
-        abort_unless($request->user()->tieneRol('admin'), 403);
+        Gate::authorize('cambiarEstado', $pedido);
 
         $datos = $request->validate([
             'estado'             => ['required', 'in:enviado,entregado,cancelado'],
@@ -209,16 +211,9 @@ class PedidoController extends Controller
 
         $nuevoEstado = $datos['estado'];
 
-        if ($pedido->estado === 'cancelado' || $pedido->estado === 'entregado') {
-            return back()->with('error', 'Este pedido ya se encuentra finalizado y no puede cambiar de estado.');
-        }
-
-        if ($nuevoEstado === 'enviado' && $pedido->estado !== 'pagado') {
-            return back()->with('error', 'Solo se pueden despachar pedidos que ya estén pagados.');
-        }
-
-        if ($nuevoEstado === 'entregado' && $pedido->estado !== 'enviado') {
-            return back()->with('error', 'Solo se pueden marcar como entregados los pedidos previamente enviados.');
+        if (! in_array($nuevoEstado, $pedido->transicionesPermitidas(), true)) {
+            return back()->with('error',
+                "No se puede pasar un pedido de «{$pedido->estado}» a «{$nuevoEstado}».");
         }
 
         DB::transaction(function () use ($pedido, $nuevoEstado, $datos) {

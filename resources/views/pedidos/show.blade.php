@@ -162,40 +162,44 @@
         @endif
     </article>
 
-    @if (auth()->user()->tieneRol('admin') && !in_array($pedido->estado, ['entregado', 'cancelado']))
-        <article>
-            <header><strong>Actualizar estado del pedido (Administrador)</strong></header>
+    @if ($pedido->esEditable())
+            @can('cambiarEstado', $pedido)
+                <article>
+                    <header><strong>Actualizar estado del pedido (Administrador)</strong></header>
 
-            @if ($pedido->estado === 'pagado')
-                <form method="POST" action="{{ route('pedidos.estado', $pedido) }}" class="grid">
-                    @csrf
-                    @method('PATCH')
-                    <input type="hidden" name="estado" value="enviado">
-                    <input name="empresa_envio" placeholder="Empresa (Ej. Olva Courier, Shalom)" required>
-                    <input name="codigo_seguimiento" placeholder="Código de seguimiento" required>
-                    <button type="submit">Marcar como enviado</button>
-                </form>
-            @endif
+                    @if (in_array('enviado', $pedido->transicionesPermitidas(), true))
+                        <form method="POST" action="{{ route('pedidos.estado', $pedido) }}" class="grid">
+                            @csrf
+                            @method('PATCH')
+                            <input type="hidden" name="estado" value="enviado">
+                            <input name="empresa_envio" placeholder="Empresa (Ej. Olva Courier, Shalom)" required>
+                            <input name="codigo_seguimiento" placeholder="Código de seguimiento" required>
+                            <button type="submit">{{ \App\Models\Pedido::ACCIONES['enviado'] }}</button>
+                        </form>
+                    @endif
 
-            @if ($pedido->estado === 'enviado')
-                <form method="POST" action="{{ route('pedidos.estado', $pedido) }}">
-                    @csrf
-                    @method('PATCH')
-                    <input type="hidden" name="estado" value="entregado">
-                    <button type="submit">Marcar como entregado</button>
-                </form>
-            @endif
+                    @if (in_array('entregado', $pedido->transicionesPermitidas(), true))
+                        <form method="POST" action="{{ route('pedidos.estado', $pedido) }}">
+                            @csrf
+                            @method('PATCH')
+                            <input type="hidden" name="estado" value="entregado">
+                            <button type="submit">{{ \App\Models\Pedido::ACCIONES['entregado'] }}</button>
+                        </form>
+                    @endif
 
-            <form method="POST" action="{{ route('pedidos.estado', $pedido) }}"
-                  onsubmit="return confirm('¿Cancelar este pedido y devolver el stock al catálogo?')"
-                  style="margin-top: 0.75rem;">
-                @csrf
-                @method('PATCH')
-                <input type="hidden" name="estado" value="cancelado">
-                <button type="submit" class="contrast outline">Cancelar pedido</button>
-            </form>
-        </article>
-    @endif
+                    @if (in_array('cancelado', $pedido->transicionesPermitidas(), true))
+                        <form method="POST" action="{{ route('pedidos.estado', $pedido) }}"
+                              onsubmit="return confirm('¿Cancelar este pedido y devolver el stock al catálogo?')"
+                              style="margin-top: 0.75rem;">
+                            @csrf
+                            @method('PATCH')
+                            <input type="hidden" name="estado" value="cancelado">
+                            <button type="submit" class="contrast outline">{{ \App\Models\Pedido::ACCIONES['cancelado'] }}</button>
+                        </form>
+                    @endif
+                </article>
+            @endcan
+        @endif
 
     <p><a href="{{ route('pedidos.index') }}">← Volver a pedidos</a></p>
 @endsection
