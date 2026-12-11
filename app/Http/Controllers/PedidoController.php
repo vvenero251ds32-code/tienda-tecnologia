@@ -28,13 +28,31 @@ class PedidoController extends Controller
         ]);
 
         $estado = (string) $request->query('estado', '');
+        $dia = $request->filled('fecha')
+            ? Carbon::parse($request->input('fecha'))
+            : today();
+
+        $delDia = Pedido::query()
+            ->visiblesPara($request->user())
+            ->whereBetween('created_at', [
+                $dia->copy()->startOfDay(),
+                $dia->copy()->endOfDay(),
+            ])
+            ->get();
+
+        $resumenDia = [
+            'total'       => $delDia->count(),
+            'pendientes'  => $delDia->where('estado', 'pendiente')->count(),
+            'por_enviar'  => $delDia->where('estado', 'pagado')->count(),
+            'despachados' => $delDia->whereIn('estado', ['enviado', 'entregado'])->count(),
+            'monto'       => $delDia->where('estado', '!=', 'cancelado')->sum('total'),
+        ];
 
         $pedidos = Pedido::query()
             ->visiblesPara($request->user())
             ->with(['direccion', 'user'])
             ->withCount('detalles')
-            ->when($request->filled('fecha'), function ($q) use ($request) {
-                $dia = Carbon::parse($request->input('fecha'));
+            ->when($request->filled('fecha'), function ($q) use ($dia) {
                 $q->whereBetween('created_at', [
                     $dia->copy()->startOfDay(),
                     $dia->copy()->endOfDay(),
@@ -54,7 +72,14 @@ class PedidoController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('pedidos.index', compact('pedidos', 'estado'));
+        return view('pedidos.index', [
+            'pedidos'    => $pedidos,
+            'estado'     => $estado,
+            'dia'        => $dia,
+            'anterior'   => $dia->copy()->subDay(),
+            'siguiente'  => $dia->copy()->addDay(),
+            'resumenDia' => $resumenDia,
+        ]);
     }
 
     public function create(Request $request)
