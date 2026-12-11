@@ -11,6 +11,7 @@ use App\Http\Controllers\DireccionController;
 use App\Http\Controllers\PedidoController;
 use App\Http\Controllers\PagoController;
 use App\Http\Controllers\ResenaController;
+use App\Http\Controllers\RegistroController;
 
 // Público: accesible para visitantes y usuarios autenticados
 Route::get('/', fn () => view('inicio'))->name('inicio');
@@ -22,6 +23,12 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [SesionController::class, 'store'])
         ->middleware('throttle:5,1')
         ->name('login.store');
+    
+    Route::get('/registro', [RegistroController::class, 'create'])
+        ->name('registro.create');
+    Route::post('/registro', [RegistroController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('registro.store');
 });
 
 // Solo para quien SÍ inició sesión

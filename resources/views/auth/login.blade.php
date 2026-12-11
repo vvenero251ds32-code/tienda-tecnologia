@@ -32,5 +32,9 @@
 
             <button type="submit">Ingresar</button>
         </form>
+        
+        <footer style="margin: 1.5rem -2rem -2rem -2rem; padding: 1rem 2rem; text-align: center;">
+            <small>¿Aún no tienes cuenta? <a href="{{ route('registro.create') }}">Regístrate gratis</a></small>
+        </footer>
     </article>
 @endsection

@@ -61,6 +61,7 @@
                             </form>
                         </li>
                     @else
+                        <li><a href="{{ route('registro.create') }}" role="button">Registrarse</a></li>
                         <li><a href="{{ route('login') }}" role="button" class="outline">Iniciar sesión</a></li>
                     @endauth
                 </ul>
